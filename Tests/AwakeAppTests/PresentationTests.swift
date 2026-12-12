@@ -29,6 +29,19 @@ private final class MockUpdateHelper: @unchecked Sendable, HelperInstallation {
     }
 }
 
+@Test @MainActor func statusItemClickTogglesPopoverAndShowsContextMenu() {
+    #expect(
+        AppDelegate.resolveClickAction(isRightClick: false, isPopoverShown: false) == .openPopover)
+    #expect(
+        AppDelegate.resolveClickAction(isRightClick: false, isPopoverShown: true) == .closePopover)
+    #expect(
+        AppDelegate.resolveClickAction(isRightClick: true, isPopoverShown: false)
+            == .showContextMenu)
+    #expect(
+        AppDelegate.resolveClickAction(isRightClick: true, isPopoverShown: true) == .showContextMenu
+    )
+}
+
 @Test @MainActor func systemRestartAndShutdownAreDistinctFromOrdinaryQuit() {
     func quit(reason: OSType?) -> NSAppleEventDescriptor {
         let event = NSAppleEventDescriptor(

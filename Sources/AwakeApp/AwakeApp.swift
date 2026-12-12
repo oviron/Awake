@@ -82,6 +82,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSM
     private let activeDot = StatusDot()
     private let popover = NSPopover()
     private var outsideClickMonitor: Any?
+    private var localKeyMonitor: Any?
     private var removalWindow: NSWindow?
 
     override init() {
@@ -148,7 +149,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSM
         item.button?.setAccessibilityLabel("Awake: \(String(localized: "Setup required"))")
         item.button?.target = self
         item.button?.action = #selector(clickStatusItem)
-        item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        item.button?.sendAction(on: [.leftMouseDown, .rightMouseDown])
         item.button?.setAccessibilityHelp(
             String(localized: "Click to open. Right-click for updates, uninstall and quit."))
         if let button = item.button {
@@ -163,7 +164,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSM
             activeDot.setAccessibilityElement(false)
             button.addSubview(activeDot)
         }
-        popover.behavior = .transient
+        popover.behavior = .applicationDefined
         popover.delegate = self
         popover.animates = false
         let host = NSHostingController(rootView: MenuPanel(model: model))
@@ -216,27 +217,51 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSM
         ]) { [weak self] _ in
             MainActor.assumeIsolated { self?.popover.performClose(nil) }
         }
+        localKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) {
+            [weak self] event in
+            if event.keyCode == 53 {
+                MainActor.assumeIsolated { self?.popover.performClose(nil) }
+                return nil
+            }
+            return event
+        }
     }
 
     func popoverDidClose(_ notification: Notification) {
         if let outsideClickMonitor { NSEvent.removeMonitor(outsideClickMonitor) }
         outsideClickMonitor = nil
+        if let localKeyMonitor { NSEvent.removeMonitor(localKeyMonitor) }
+        localKeyMonitor = nil
+    }
+
+    enum StatusItemClickAction: Equatable {
+        case openPopover, closePopover, showContextMenu
+    }
+
+    static func resolveClickAction(isRightClick: Bool, isPopoverShown: Bool)
+        -> StatusItemClickAction
+    {
+        if isRightClick { return .showContextMenu }
+        return isPopoverShown ? .closePopover : .openPopover
     }
 
     @objc private func clickStatusItem() {
         guard let button = statusItem?.button else { return }
-        if NSApp.currentEvent?.type == .rightMouseUp
+        let isRightClick =
+            NSApp.currentEvent?.type == .rightMouseDown
             || NSApp.currentEvent?.modifierFlags.contains(.control) == true
+        switch Self.resolveClickAction(isRightClick: isRightClick, isPopoverShown: popover.isShown)
         {
+        case .showContextMenu:
             popover.performClose(nil)
             actionsMenu().popUp(
                 positioning: nil, at: NSPoint(x: 0, y: button.bounds.minY), in: button)
-        } else if popover.isShown {
+        case .closePopover:
             popover.performClose(nil)
-        } else {
+        case .openPopover:
             popover.animates =
                 !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-                && NSApp.currentEvent?.type == .leftMouseUp
+                && NSApp.currentEvent?.type == .leftMouseDown
             NSApp.activate()
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         }
