@@ -10,7 +10,10 @@ struct ExportPreview {
         let output = URL(fileURLWithPath: CommandLine.arguments[1])
         let app = NSApplication.shared
         app.setActivationPolicy(.prohibited)
-        app.appearance = NSAppearance(named: .darkAqua)
+        let appearanceName: NSAppearance.Name =
+            ProcessInfo.processInfo.environment["AWAKE_PREVIEW_APPEARANCE"] == "light"
+            ? .aqua : .darkAqua
+        app.appearance = NSAppearance(named: appearanceName)
         let state = ProcessInfo.processInfo.environment["AWAKE_PREVIEW_STATE"] ?? "active"
         let host = NSHostingView(
             rootView: MenuPanel(model: .preview(state))

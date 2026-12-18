@@ -1,0 +1,47 @@
+name: Bug Report
+description: Report a bug in Awake, the CLI, or AI agent hooks
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please check `docs/testing.md` and `docs/distribution.md` first if your issue is about Gatekeeper or physical lid behavior.
+  - type: input
+    id: version
+    attributes:
+      label: Awake version
+      description: Found in the menu footer or via `awake --version`.
+      placeholder: "0.3.1"
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version & hardware
+      description: e.g. macOS 15.4 on MacBook Pro M3 Pro
+      placeholder: "macOS 15.4, Apple Silicon"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Exact steps or `awake` CLI commands.
+      placeholder: |
+        1. Enable Keep awake with lid closed
+        2. Close the lid on battery
+        3. ...
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output or logs
+      description: Output of `awake status --json` or relevant Console logs (redact any personal paths).
+      render: sh
