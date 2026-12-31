@@ -20,7 +20,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Check native application
@@ -33,7 +33,7 @@ jobs:
           swift Tools/ProjectTool.swift bundle
           /usr/bin/ditto -c -k --keepParent "$AWAKE_OUTPUT_DIR/Awake.app" "$AWAKE_OUTPUT_DIR/Awake-development.zip"
       - name: Save development bundle
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Awake-development
           path: ${{ runner.temp }}/awake-development/Awake-development.zip
@@ -48,7 +48,7 @@ jobs:
       matrix:
         kind: [asan, tsan]
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Run sanitizer
